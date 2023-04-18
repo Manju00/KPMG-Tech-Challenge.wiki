@@ -33,27 +33,36 @@ Solution:
 from azure.identity import DefaultAzureCredential
 from azure.mgmt.compute import ComputeManagementClient
 
+# Create a credential object using the default credentials in the environment
 credential = DefaultAzureCredential()
 
+# Specify the subscription ID and resource group name of the instance
 subscription_id = "<your-subscription-id>"
 resource_group_name = "<your-resource-group-name>"
 
+# Specify the name of the instance
 vm_name = "<your-vm-name>"
 
+# Create a ComputeManagementClient object
 compute_client = ComputeManagementClient(credential, subscription_id)
 
+# Get the instance metadata by sending a GET request to the instance metadata service
 instance_metadata = compute_client.virtual_machines.get(resource_group_name, vm_name).instance_view.instance_metadata
 
+# Create a dictionary object to hold the instance metadata
 metadata_dict = {}
 
+# Loop through each metadata item and add it to the dictionary
 for item in instance_metadata:
     metadata_dict[item.name] = item.value
+
+# Convert the dictionary to JSON format
 
 import json
 metadata_json = json.dumps(metadata_dict)
 
+# Print the JSON-formatted metadata
 print(metadata_json)
-
 
 Challenge #3
 
