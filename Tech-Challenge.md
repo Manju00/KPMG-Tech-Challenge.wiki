@@ -30,8 +30,6 @@ The choice of language and implementation is up to you.
 
 Solution:
 
-Here's an example code snippet in Python:
-
 from azure.identity import DefaultAzureCredential
 from azure.mgmt.compute import ComputeManagementClient
 
