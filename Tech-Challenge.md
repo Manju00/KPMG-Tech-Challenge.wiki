@@ -7,19 +7,99 @@ A 3-tier environment is a common setup. Use a tool of your choosing/familiarity 
 
 Solution:
 
-To create a 3-tier environment on a cloud platform, we typically need to follow these steps:
+To create a 3-tier environment on a azure cloud platform, we typically need to follow these steps:
 
-1) Create a Azure Virtual Network and subnets: This is the foundation of the network infrastructure in the cloud. We need to create a Vnet that will house all our resources and then create subnets to host each tier of our environment.
+# Create resource group
+resource "azurerm_resource_group" "rg" {
+  name     = "my-resource-group"
+  location = "eastus"
+}
 
-2) Set up the web tier: The web tier is where users interact with the application. We can create a load balancer, virtual machine instances, and any other resources required to run our web application in this tier. We can use Azure Load Balancer to distribute traffic across multiple instances.
+# Create virtual network
+resource "azurerm_virtual_network" "vnet" {
+  name                = "my-vnet"
+  address_space       = ["10.0.0.0/16"]
+  location            = azurerm_resource_group.rg.location
+  resource_group_name = azurerm_resource_group.rg.name
+}
 
-3) Set up the application tier: The application tier is where the business logic of our application resides. We can create virtual machine instances, containers, or serverless functions to run our application code. We can use Azure App Service to deploy and manage our application.
+# Create subnet for web tier
+resource "azurerm_subnet" "web" {
+  name                 = "web-subnet"
+  address_prefix       = "10.0.1.0/24"
+  virtual_network_name = azurerm_virtual_network.vnet.name
+  resource_group_name  = azurerm_resource_group.rg.name
+}
 
-4) Set up the database tier: The database tier is where we store and retrieve data for our application. We can create a database server, configure security settings, and set up any necessary backups or failover mechanisms. We can use AWS RDS, Azure SQL Database, or GCP Cloud SQL to manage our databases.
+# Create subnet for app tier
+resource "azurerm_subnet" "app" {
+  name                 = "app-subnet"
+  address_prefix       = "10.0.2.0/24"
+  virtual_network_name = azurerm_virtual_network.vnet.name
+  resource_group_name  = azurerm_resource_group.rg.name
+}
 
-5) Configure security and networking: We need to ensure that each tier of our environment is securely isolated and can communicate with the other tiers as needed. We can use tools like Azure Network Security Groups to set up network security.
+# Create subnet for database tier
+resource "azurerm_subnet" "db" {
+  name                 = "db-subnet"
+  address_prefix       = "10.0.3.0/24"
+  virtual_network_name = azurerm_virtual_network.vnet.name
+  resource_group_name  = azurerm_resource_group.rg.name
+}
 
-Overall, the approach to creating a 3-tier environment on a cloud platform involves setting up a Vnet and subnets, creating resources for each tier, configuring security and networking, and ensuring that everything is working as expected. The exact steps and tools used may vary depending on the cloud platform being used, but the general principles remain the same.
+# Create network security group for web tier
+resource "azurerm_network_security_group" "web_nsg" {
+  name                = "web-nsg"
+  location            = azurerm_resource_group.rg.location
+  resource_group_name = azurerm_resource_group.rg.name
+
+  security_rule {
+    name                       = "http"
+    priority                   = 100
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "80"
+    source_address_prefix      = "*"
+    destination_address_prefix = "*"
+  }
+}
+
+# Create network security group for app tier
+resource "azurerm_network_security_group" "app_nsg" {
+  name                = "app-nsg"
+  location            = azurerm_resource_group.rg.location
+  resource_group_name = azurerm_resource_group.rg.name
+}
+
+# Create network security group for database tier
+resource "azurerm_network_security_group" "db_nsg" {
+  name                = "db-nsg"
+  location            = azurerm_resource_group.rg.location
+  resource_group_name = azurerm_resource_group.rg.name
+}
+
+# Create public IP for web tier
+resource "azurerm_public_ip" "web_ip" {
+  name                = "web-ip"
+  location            = azurerm_resource_group.rg.location
+  resource_group_name = azurerm_resource_group.rg.name
+  allocation_method   = "Static"
+}
+
+# Create network interface for web tier
+resource "azurerm_network_interface" "web_nic" {
+  name                = "web-nic"
+  location            = azurerm_resource_group.rg.location
+  resource_group_name = azurerm_resource_group.rg.name
+
+  ip_configuration {
+    name                          = "web-ip-config"
+    subnet_id                     = azurerm_subnet.web.id
+    private_ip_address_allocation = "Dynamic
+}
+}
 
 
 Challenge #2
