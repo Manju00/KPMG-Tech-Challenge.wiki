@@ -9,7 +9,7 @@ Solution:
 
 To create a 3-tier environment on a azure cloud platform, we typically need to follow these steps:
 
-### Create resource group
+1) Create resource group
 resource "azurerm_resource_group" "rg" {
   name     = "my-resource-group"
   location = "eastus"
